@@ -1,0 +1,3524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAMP MART - Your Campus Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== RESET & BASE STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
+        }
+
+        :root {
+            --primary-color: #FF6B35;
+            --secondary-color: #FFA500;
+            --accent-color: #00C9B7;
+            --dark-color: #1A1A2E;
+            --light-color: #F8F9FA;
+            --success-color: #10B981;
+            --danger-color: #EF4444;
+            --warning-color: #F59E0B;
+            --gradient: linear-gradient(135deg, #FF6B35 0%, #FFA500 100%);
+        }
+
+        body {
+            background: var(--dark-color);
+            color: var(--light-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ===== SPLASH SCREEN ===== */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: var(--dark-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .logo-3d-container {
+            perspective: 1000px;
+            text-align: center;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            transform-style: preserve-3d;
+            animation: rotate3D 10s infinite linear;
+        }
+
+        .camp-text {
+            font-size: 8rem;
+            font-weight: 900;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 
+                0 0 30px rgba(255, 107, 53, 0.5),
+                0 0 60px rgba(255, 107, 53, 0.3),
+                0 0 90px rgba(255, 107, 53, 0.1);
+            line-height: 0.9;
+            letter-spacing: 5px;
+        }
+
+        .mart-text {
+            font-size: 8rem;
+            font-weight: 900;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 
+                0 0 30px rgba(255, 107, 53, 0.5),
+                0 0 60px rgba(255, 107, 53, 0.3),
+                0 0 90px rgba(255, 107, 53, 0.1);
+            line-height: 0.9;
+            letter-spacing: 5px;
+            margin-top: -1.5rem;
+        }
+
+        .tagline {
+            font-size: 2.5rem;
+            text-align: center;
+            opacity: 0;
+            animation: fadeInUp 1s ease forwards 1s;
+            text-shadow: 0 0 20px rgba(0, 201, 183, 0.5);
+            letter-spacing: 8px;
+            background: linear-gradient(to right, var(--accent-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: bold;
+            margin-top: 1rem;
+            text-transform: uppercase;
+        }
+
+        .enter-button {
+            margin-top: 3rem;
+            padding: 1.2rem 4rem;
+            font-size: 1.5rem;
+            background: var(--gradient);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            opacity: 0;
+            animation: fadeInUp 1s ease forwards 2s;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .enter-button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.5);
+            letter-spacing: 3px;
+        }
+
+        @keyframes rotate3D {
+            0% { transform: rotateY(0deg) rotateX(5deg); }
+            25% { transform: rotateY(90deg) rotateX(5deg); }
+            50% { transform: rotateY(180deg) rotateX(5deg); }
+            75% { transform: rotateY(270deg) rotateX(5deg); }
+            100% { transform: rotateY(360deg) rotateX(5deg); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.05); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== MAIN WEBSITE ===== */
+        #main-website {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease;
+        }
+
+        #main-website.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== RESPONSIVE CONTAINER ===== */
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 10px;
+            }
+        }
+
+        /* ===== NAVIGATION ===== */
+        .navbar {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 2px solid var(--primary-color);
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-logo-text {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .nav-logo h1 {
+            font-size: 1.5rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 0.9;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255, 107, 53, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 107, 53, 0.3);
+        }
+
+        .user-balance {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--light-color);
+            text-decoration: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient);
+            transition: 0.5s;
+            z-index: -1;
+        }
+
+        .nav-links a:hover {
+            color: var(--dark-color);
+        }
+
+        .nav-links a:hover::before {
+            left: 0;
+        }
+
+        .nav-links a.active {
+            background: var(--gradient);
+            color: var(--dark-color);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--light-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Cart Badge */
+        .cart-badge {
+            background: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: -5px;
+            right: -5px;
+        }
+
+        /* ===== LOADING SPINNER ===== */
+        .spinner {
+            border: 4px solid rgba(255, 107, 53, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+
+        .modal {
+            background: var(--dark-color);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--light-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        /* ===== FORMS ===== */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--light-color);
+            font-weight: bold;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--light-color);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--light-color);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+
+        .textarea {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--light-color);
+            font-size: 1rem;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .success-message {
+            color: var(--success-color);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(0, 201, 183, 0.2);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+        }
+
+        .btn-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .btn-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning-color);
+            border: 1px solid var(--warning-color);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        /* ===== NOTIFICATION ===== */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            z-index: 10001;
+            animation: slideInRight 0.5s ease, fadeOut 0.5s ease 2.5s forwards;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+        }
+
+        .notification.success {
+            background: var(--success-color);
+        }
+
+        .notification.error {
+            background: var(--danger-color);
+        }
+
+        .notification.info {
+            background: var(--primary-color);
+        }
+
+        .notification.warning {
+            background: var(--warning-color);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+            }
+        }
+
+        /* ===== PAGES ===== */
+        .page {
+            padding: 2rem 0;
+            min-height: 70vh;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+        }
+
+        /* ===== PRODUCTS GRID ===== */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .product-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 107, 53, 0.1);
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(255, 107, 53, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .product-image {
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .product-card:hover .product-image img {
+            transform: scale(1.1);
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-price {
+            color: var(--accent-color);
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .product-seller {
+            color: var(--light-color);
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+
+        /* ===== SELLER DASHBOARD ===== */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 201, 183, 0.1);
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 201, 183, 0.2);
+        }
+
+        .dashboard-card i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--accent-color);
+        }
+
+        .dashboard-card h3 {
+            margin-bottom: 0.5rem;
+            color: var(--accent-color);
+        }
+
+        /* ===== ADD PRODUCT FORM ===== */
+        .add-product-form {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+            border: 1px solid rgba(255, 107, 53, 0.1);
+        }
+
+        .emoji-picker {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .emoji-option {
+            font-size: 2rem;
+            padding: 0.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .emoji-option:hover {
+            background: rgba(255, 107, 53, 0.1);
+            transform: scale(1.1);
+        }
+
+        .emoji-option.selected {
+            background: rgba(255, 107, 53, 0.2);
+            border: 2px solid var(--primary-color);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== MY PRODUCTS ===== */
+        .my-products-list {
+            margin-top: 2rem;
+        }
+
+        .my-product-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .my-product-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .my-product-emoji {
+            font-size: 2rem;
+            background: rgba(0, 201, 183, 0.1);
+            padding: 0.5rem;
+            border-radius: 10px;
+        }
+
+        .my-product-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 1rem;
+        }
+
+        .status-active {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success-color);
+        }
+
+        .status-sold {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger-color);
+        }
+
+        /* ===== CART PAGE ===== */
+        .cart-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .cart-item-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .cart-item-emoji {
+            font-size: 2rem;
+            background: rgba(255, 107, 53, 0.1);
+            padding: 0.5rem;
+            border-radius: 10px;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-price {
+            color: var(--accent-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .cart-summary {
+            background: rgba(0, 201, 183, 0.1);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+        }
+
+        .cart-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .empty-cart i {
+            font-size: 4rem;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+        }
+
+        /* ===== PAYMENT STYLES ===== */
+        .payment-option {
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .payment-option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .payment-success {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .payment-success i {
+            font-size: 4rem;
+            color: var(--success-color);
+            margin-bottom: 1rem;
+        }
+
+        .qr-code-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            display: inline-block;
+            margin: 1rem 0;
+        }
+
+        .quick-amount-btn {
+            padding: 1.2rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: rgba(255, 107, 53, 0.1);
+            border: 2px solid var(--primary-color);
+            color: var(--light-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-amount-btn:hover {
+            background: var(--gradient);
+            color: var(--dark-color);
+            transform: translateY(-2px);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1200px) {
+            .camp-text, .mart-text {
+                font-size: 6rem;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .nav-links {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                gap: 1rem;
+                margin-top: 1rem;
+            }
+            
+            .nav-links.show {
+                display: flex;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .nav-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .camp-text, .mart-text {
+                font-size: 5rem;
+            }
+            .tagline {
+                font-size: 2rem;
+                letter-spacing: 5px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .camp-text, .mart-text {
+                font-size: 4rem;
+            }
+            
+            .tagline {
+                font-size: 1.5rem;
+                letter-spacing: 3px;
+            }
+            
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .enter-button {
+                padding: 1rem 3rem;
+                font-size: 1.2rem;
+            }
+            
+            .my-product-item {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            
+            .my-product-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            
+            .cart-item {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .camp-text, .mart-text {
+                font-size: 3rem;
+            }
+            
+            .tagline {
+                font-size: 1.2rem;
+                letter-spacing: 2px;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .enter-button {
+                padding: 0.8rem 2rem;
+                font-size: 1rem;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 3rem 0;
+            margin-top: 5rem;
+            border-top: 2px solid var(--primary-color);
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark-color);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="logo-3d-container">
+            <div class="logo-text">
+                <div class="camp-text">CAMP</div>
+                <div class="mart-text">MART</div>
+            </div>
+        </div>
+        <div class="tagline">YOUR CAMPUS STORE</div>
+        <button class="enter-button" onclick="enterWebsite()">
+            <i class="fas fa-arrow-right"></i> ENTER WEBSITE
+        </button>
+    </div>
+
+    <!-- Main Website -->
+    <div id="main-website">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="container nav-container">
+                <div class="nav-logo" onclick="switchPage('home')">
+                    <div class="nav-logo-text">
+                        <div style="font-size: 1.5rem; background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 0.9;">CAMP</div>
+                        <div style="font-size: 1.5rem; background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 0.9;">MART</div>
+                    </div>
+                </div>
+                
+                <div id="user-display" style="display: none;">
+                    <div class="user-info">
+                        <span id="user-name"></span>
+                        <span class="user-balance">₹<span id="user-balance">0</span></span>
+                    </div>
+                </div>
+                
+                <button class="mobile-menu-btn" onclick="toggleMenu()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="nav-links">
+                    <a href="#" onclick="switchPage('home')" class="active">Home</a>
+                    <a href="#" onclick="switchPage('products')">Products</a>
+                    <a href="#" onclick="switchPage('buyer')" id="buyer-link">Buy</a>
+                    <a href="#" onclick="switchPage('seller')" id="seller-link">Sell</a>
+                    <a href="#" onclick="switchPage('cart')" id="cart-link" style="position: relative;">
+                        <i class="fas fa-shopping-cart"></i> Cart
+                        <span id="cart-count" class="cart-badge" style="display: none;">0</span>
+                    </a>
+                    <a href="#" onclick="switchPage('orders')">My Orders</a>
+                    <a href="#" onclick="switchPage('banking')">Banking</a>
+                    <a href="#" onclick="switchPage('profile')">Profile</a>
+                    <a href="#" onclick="switchPage('about')">About</a>
+                    <a href="#" onclick="logout()" id="logout-btn" style="display: none;">Logout</a>
+                    <a href="#" onclick="switchPage('login')" id="login-btn">Login</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div id="page-container">
+            <!-- Pages will be loaded here -->
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <div style="display: flex; flex-direction: column; align-items: center;">
+                    <div style="font-size: 2.5rem; background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 0.9;">CAMP</div>
+                    <div style="font-size: 2.5rem; background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 0.9;">MART</div>
+                </div>
+                <p style="margin-top: 0.5rem; text-align: center;">Your trusted campus marketplace</p>
+                
+                <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <p>&copy; 2024 CAMP MART. All rights reserved.</p>
+                    <p style="margin-top: 0.5rem; opacity: 0.7;">Developed by: PRAJAN KUMAR M, SETHUNARAYAN, NALIN KUMAR K M, YAALAPATHY S, SIVA K, SETHUPATHI S, SREE SAMESH, VIJAY KUMAR V</p>
+                    <p style="margin-top: 0.5rem; opacity: 0.7; font-style: italic;">This project is made for academic purposes</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <script>
+        // =================== CONFIGURATION ===================
+        let currentUser = null;
+        let authToken = localStorage.getItem('campMartToken');
+        let cart = JSON.parse(localStorage.getItem('campMartCart')) || [];
+
+        // Sample products data
+        let sampleProducts = JSON.parse(localStorage.getItem('campMartProducts')) || [];
+
+        // User database
+        let usersDB = JSON.parse(localStorage.getItem('campMartUsers')) || [];
+
+        // Orders database
+        let ordersDB = JSON.parse(localStorage.getItem('campMartOrders')) || [];
+
+        // Product categories
+        const productCategories = [
+            'Books', 'Electronics', 'Clothing', 'Furniture', 
+            'Sports', 'Stationery', 'Kitchen', 'Other'
+        ];
+
+        // Emoji options for products
+        const productEmojis = [
+            '📚', '🎧', '👕', '💻', '📱', '🛏️', '🪑', '🚲',
+            '⚽', '🏀', '📓', '✏️', '🍳', '☕', '🎨', '🎮'
+        ];
+
+        // Payment gateway configuration
+        const paymentGateways = {
+            gpay: {
+                name: 'Google Pay',
+                icon: 'fab fa-google-pay',
+                color: '#4285F4'
+            },
+            phonepe: {
+                name: 'PhonePe',
+                icon: 'fas fa-mobile-alt',
+                color: '#5F259F'
+            },
+            paytm: {
+                name: 'Paytm',
+                icon: 'fas fa-wallet',
+                color: '#00BAF2'
+            },
+            upi: {
+                name: 'UPI',
+                icon: 'fas fa-qrcode',
+                color: '#00A699'
+            }
+        };
+
+        // =================== UTILITY FUNCTIONS ===================
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notification-container');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            container.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function saveCartToStorage() {
+            localStorage.setItem('campMartCart', JSON.stringify(cart));
+            updateCartCount();
+        }
+
+        function updateCartCount() {
+            const cartCount = document.getElementById('cart-count');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            if (totalItems > 0) {
+                cartCount.textContent = totalItems;
+                cartCount.style.display = 'flex';
+            } else {
+                cartCount.style.display = 'none';
+            }
+        }
+
+        function getCartTotal() {
+            return cart.reduce((total, item) => {
+                const product = sampleProducts.find(p => p.id === item.productId);
+                return total + (product ? product.price * item.quantity : 0);
+            }, 0);
+        }
+
+        // =================== CART FUNCTIONS ===================
+        function addToCart(productId) {
+            if (!currentUser || currentUser.userType !== 'buyer') {
+                showNotification('Please login as a buyer to add items to cart', 'warning');
+                switchPage('login');
+                return;
+            }
+
+            const product = sampleProducts.find(p => p.id === productId);
+            if (!product) {
+                showNotification('Product not found', 'error');
+                return;
+            }
+
+            if (product.status !== 'available') {
+                showNotification('This product is no longer available', 'error');
+                return;
+            }
+
+            const existingItem = cart.find(item => item.productId === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    productId: productId,
+                    quantity: 1,
+                    addedAt: new Date().toISOString()
+                });
+            }
+
+            saveCartToStorage();
+            showNotification(`Added ${product.name} to cart!`, 'success');
+        }
+
+        function removeFromCart(productId) {
+            const itemIndex = cart.findIndex(item => item.productId === productId);
+            
+            if (itemIndex > -1) {
+                cart.splice(itemIndex, 1);
+                saveCartToStorage();
+                showNotification('Item removed from cart', 'info');
+                
+                if (document.querySelector('.page-title')?.textContent.includes('Cart')) {
+                    switchPage('cart');
+                }
+            }
+        }
+
+        function updateCartQuantity(productId, quantity) {
+            if (quantity < 1) {
+                removeFromCart(productId);
+                return;
+            }
+
+            const item = cart.find(item => item.productId === productId);
+            if (item) {
+                item.quantity = quantity;
+                saveCartToStorage();
+                
+                if (document.querySelector('.page-title')?.textContent.includes('Cart')) {
+                    switchPage('cart');
+                }
+            }
+        }
+
+        function clearCart() {
+            cart = [];
+            saveCartToStorage();
+            showNotification('Cart cleared', 'info');
+            switchPage('cart');
+        }
+
+        // =================== PAYMENT FUNCTIONS ===================
+        function showPasswordModal(callback) {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal">
+                    <div class="modal-header">
+                        <h2>Confirm Purchase</h2>
+                        <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Enter your password to confirm purchase</label>
+                        <input type="password" id="confirm-password" class="form-input" placeholder="Enter your password">
+                        <div id="password-error" class="error-message"></div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                        <button class="btn btn-primary" style="flex: 1;" onclick="confirmPasswordPurchase(this.closest('.modal-overlay'), ${callback})">
+                            <i class="fas fa-check"></i> Confirm Purchase
+                        </button>
+                        <button class="btn btn-secondary" style="flex: 1;" onclick="this.closest('.modal-overlay').remove()">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function confirmPasswordPurchase(modal, callback) {
+            const password = document.getElementById('confirm-password').value;
+            const errorElement = document.getElementById('password-error');
+            
+            if (!password) {
+                errorElement.textContent = 'Password is required';
+                errorElement.style.display = 'block';
+                return;
+            }
+
+            if (currentUser && currentUser.password !== password) {
+                errorElement.textContent = 'Incorrect password';
+                errorElement.style.display = 'block';
+                return;
+            }
+
+            modal.remove();
+            callback();
+        }
+
+        function processCheckout() {
+            if (cart.length === 0) {
+                showNotification('Your cart is empty', 'warning');
+                return;
+            }
+
+            const totalAmount = getCartTotal();
+            
+            if (currentUser.balance < totalAmount) {
+                showNotification(`Insufficient balance. Required: ₹${totalAmount}, Available: ₹${currentUser.balance}`, 'error');
+                return;
+            }
+
+            showPasswordModal(() => {
+                const failedItems = [];
+                
+                for (const item of cart) {
+                    const product = sampleProducts.find(p => p.id === item.productId);
+                    
+                    if (!product || product.status !== 'available') {
+                        failedItems.push(product ? product.name : 'Unknown product');
+                        continue;
+                    }
+
+                    product.status = 'sold';
+                    
+                    const seller = usersDB.find(u => u.id === product.sellerId);
+                    if (seller) {
+                        seller.balance += product.price * item.quantity;
+                    }
+                    
+                    const newOrder = {
+                        id: ordersDB.length + 1,
+                        userId: currentUser.id,
+                        productId: product.id,
+                        productName: product.name,
+                        price: product.price * item.quantity,
+                        quantity: item.quantity,
+                        date: new Date().toLocaleDateString(),
+                        status: 'Processing'
+                    };
+                    
+                    ordersDB.push(newOrder);
+                }
+
+                currentUser.balance -= totalAmount;
+                
+                localStorage.setItem('campMartProducts', JSON.stringify(sampleProducts));
+                localStorage.setItem('campMartUsers', JSON.stringify(usersDB));
+                localStorage.setItem('campMartOrders', JSON.stringify(ordersDB));
+                
+                cart = [];
+                saveCartToStorage();
+                
+                const userIndex = usersDB.findIndex(u => u.id === currentUser.id);
+                if (userIndex > -1) {
+                    usersDB[userIndex].balance = currentUser.balance;
+                    localStorage.setItem('campMartUsers', JSON.stringify(usersDB));
+                }
+
+                updateNavigation();
+                
+                if (failedItems.length > 0) {
+                    showNotification(`Order placed! Some items were unavailable: ${failedItems.join(', ')}`, 'warning');
+                } else {
+                    showNotification('Order placed successfully!', 'success');
+                }
+                
+                switchPage('orders');
+            });
+        }
+
+        function buyNow(productId) {
+            if (!currentUser || currentUser.userType !== 'buyer') {
+                showNotification('Please login as a buyer to purchase', 'warning');
+                switchPage('login');
+                return;
+            }
+
+            const product = sampleProducts.find(p => p.id === productId);
+            if (!product) {
+                showNotification('Product not found', 'error');
+                return;
+            }
+
+            if (product.status !== 'available') {
+                showNotification('This product is no longer available', 'error');
+                return;
+            }
+
+            if (currentUser.balance < product.price) {
+                showNotification(`Insufficient balance. Required: ₹${product.price}, Available: ₹${currentUser.balance}`, 'error');
+                return;
+            }
+
+            showPasswordModal(() => {
+                product.status = 'sold';
+                
+                const seller = usersDB.find(u => u.id === product.sellerId);
+                if (seller) {
+                    seller.balance += product.price;
+                }
+                
+                currentUser.balance -= product.price;
+                
+                const newOrder = {
+                    id: ordersDB.length + 1,
+                    userId: currentUser.id,
+                    productId: product.id,
+                    productName: product.name,
+                    price: product.price,
+                    quantity: 1,
+                    date: new Date().toLocaleDateString(),
+                    status: 'Processing'
+                };
+                
+                ordersDB.push(newOrder);
+                
+                localStorage.setItem('campMartProducts', JSON.stringify(sampleProducts));
+                localStorage.setItem('campMartUsers', JSON.stringify(usersDB));
+                localStorage.setItem('campMartOrders', JSON.stringify(ordersDB));
+                
+                const userIndex = usersDB.findIndex(u => u.id === currentUser.id);
+                if (userIndex > -1) {
+                    usersDB[userIndex].balance = currentUser.balance;
+                    localStorage.setItem('campMartUsers', JSON.stringify(usersDB));
+                }
+
+                updateNavigation();
+                showNotification(`Purchased ${product.name} for ₹${product.price}!`, 'success');
+                switchPage('orders');
+            });
+        }
+
+        // =================== PAYMENT GATEWAY FUNCTIONS ===================
+        function showPaymentOptions(amount) {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal" style="max-width: 500px;">
+                    <div class="modal-header">
+                        <h2>Add Money - ₹${amount}</h2>
+                        <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <div class="form-group">
+                            <label class="form-label">Enter Amount (₹)</label>
+                            <input type="number" id="payment-amount" class="form-input" value="${amount}" min="10" max="100000" 
+                                   onchange="updatePaymentAmount(this.value)">
+                        </div>
+                    </div>
+                    
+                    <h3 style="color: var(--accent-color); margin-bottom: 1rem;">Select Payment Method</h3>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                        ${Object.entries(paymentGateways).map(([key, gateway]) => `
+                            <div class="payment-option" onclick="selectPaymentMethod('${key}')" 
+                                 style="cursor: pointer; background: rgba(255, 255, 255, 0.05); padding: 1.5rem; border-radius: 10px; text-align: center; transition: all 0.3s ease; border: 2px solid transparent;">
+                                <i class="${gateway.icon}" style="font-size: 2rem; color: ${gateway.color}; margin-bottom: 0.5rem;"></i>
+                                <p style="font-weight: bold;">${gateway.name}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div id="selected-payment-method" style="display: none;">
+                        <div style="background: rgba(0, 201, 183, 0.1); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem;">
+                            <div id="payment-method-details"></div>
+                        </div>
+                        
+                        <button id="proceed-payment-btn" class="btn btn-primary" style="width: 100%;" onclick="processPayment()" disabled>
+                            <i class="fas fa-lock"></i> Proceed to Payment
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function selectPaymentMethod(method) {
+            const gateway = paymentGateways[method];
+            if (!gateway) return;
+            
+            document.querySelectorAll('.payment-option').forEach(option => {
+                option.style.borderColor = 'transparent';
+                option.style.background = 'rgba(255, 255, 255, 0.05)';
+            });
+            
+            const selectedOption = event.currentTarget;
+            selectedOption.style.borderColor = gateway.color;
+            selectedOption.style.background = `${gateway.color}15`;
+            
+            const amount = document.getElementById('payment-amount')?.value || '0';
+            const detailsDiv = document.getElementById('payment-method-details');
+            const proceedBtn = document.getElementById('proceed-payment-btn');
+            const selectedDiv = document.getElementById('selected-payment-method');
+            
+            if (detailsDiv && proceedBtn && selectedDiv) {
+                detailsDiv.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                        <i class="${gateway.icon}" style="font-size: 1.5rem; color: ${gateway.color};"></i>
+                        <div>
+                            <h4 style="margin: 0;">${gateway.name}</h4>
+                            <p style="opacity: 0.7; margin: 0.2rem 0 0 0;">Amount: ₹${amount}</p>
+                        </div>
+                    </div>
+                    ${getPaymentMethodInstructions(method, amount)}
+                `;
+                
+                proceedBtn.disabled = false;
+                selectedDiv.style.display = 'block';
+                proceedBtn.setAttribute('data-method', method);
+                proceedBtn.setAttribute('data-amount', amount);
+            }
+        }
+
+        function getPaymentMethodInstructions(method, amount) {
+            const instructions = {
+                gpay: `
+                    <div style="font-size: 0.9rem;">
+                        <p>1. Open Google Pay app</p>
+                        <p>2. Scan the QR code or use UPI ID</p>
+                        <p>3. Pay ₹${amount} to complete transaction</p>
+                    </div>
+                `,
+                phonepe: `
+                    <div style="font-size: 0.9rem;">
+                        <p>1. Open PhonePe app</p>
+                        <p>2. Scan QR code or enter UPI ID</p>
+                        <p>3. Pay ₹${amount} to complete transaction</p>
+                    </div>
+                `,
+                paytm: `
+                    <div style="font-size: 0.9rem;">
+                        <p>1. Open Paytm app</p>
+                        <p>2. Scan QR code or use wallet</p>
+                        <p>3. Pay ₹${amount} to complete transaction</p>
+                    </div>
+                `,
+                upi: `
+                    <div style="font-size: 0.9rem;">
+                        <p>1. Open any UPI app</p>
+                        <p>2. Scan QR code or use UPI ID</p>
+                        <p>3. Pay ₹${amount} to complete transaction</p>
+                    </div>
+                `
+            };
+            
+            return instructions[method] || '';
+        }
+
+        function updatePaymentAmount(amount) {
+            const selectedMethod = document.getElementById('proceed-payment-btn')?.getAttribute('data-method');
+            if (selectedMethod) {
+                selectPaymentMethod(selectedMethod);
+            }
+        }
+
+        async function processPayment() {
+            const proceedBtn = document.getElementById('proceed-payment-btn');
+            const method = proceedBtn?.getAttribute('data-method');
+            const amount = parseFloat(proceedBtn?.getAttribute('data-amount') || '0');
+            
+            if (!method || amount < 10) {
+                showNotification('Please select a payment method and enter valid amount (min ₹10)', 'error');
+                return;
+            }
+            
+            proceedBtn.disabled = true;
+            proceedBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            
+            try {
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                const isSuccess = Math.random() > 0.1;
+                
+                if (isSuccess) {
+                    if (currentUser) {
+                        currentUser.balance = (parseFloat(currentUser.balance) || 0) + amount;
+                        
+                        const userIndex = usersDB.findIndex(u => u.id === currentUser.id);
+                        if (userIndex > -1) {
+                            usersDB[userIndex].balance = currentUser.balance;
+                            localStorage.setItem('campMartUsers', JSON.stringify(usersDB));
+                        }
+                        
+                        const transaction = {
+                            id: Date.now(),
+                            userId: currentUser.id,
+                            type: 'deposit',
+                            amount: amount,
+                            method: method,
+                            status: 'completed',
+                            date: new Date().toLocaleString(),
+                            reference: 'TX' + Date.now().toString().slice(-8)
+                        };
+                        
+                        let transactions = JSON.parse(localStorage.getItem('campMartTransactions')) || [];
+                        transactions.push(transaction);
+                        localStorage.setItem('campMartTransactions', JSON.stringify(transactions));
+                        
+                        document.querySelector('.modal-overlay')?.remove();
+                        
+                        showNotification(`Payment successful! ₹${amount} added to your wallet`, 'success');
+                        
+                        updateNavigation();
+                        
+                        if (document.querySelector('.page-title')?.textContent.includes('Banking')) {
+                            switchPage('banking');
+                        }
+                    }
+                } else {
+                    throw new Error('Payment failed. Please try again.');
+                }
+            } catch (error) {
+                proceedBtn.disabled = false;
+                proceedBtn.innerHTML = '<i class="fas fa-lock"></i> Proceed to Payment';
+                showNotification(error.message, 'error');
+            }
+        }
+
+        function showQuickAddMoney() {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal" style="max-width: 400px;">
+                    <div class="modal-header">
+                        <h2>Quick Add Money</h2>
+                        <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <p style="text-align: center; opacity: 0.8;">Select amount to add instantly</p>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+                        ${[100, 500, 1000, 2000].map(amount => `
+                            <button class="btn btn-secondary" onclick="showPaymentOptions(${amount})" 
+                                    style="padding: 1.2rem; font-size: 1.1rem;">
+                                ₹${amount}
+                            </button>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Or Enter Custom Amount (₹)</label>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="number" id="custom-amount" class="form-input" placeholder="Enter amount" min="10" max="100000">
+                            <button class="btn btn-primary" onclick="handleCustomAmount()">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                        <p style="font-size: 0.9rem; opacity: 0.7; text-align: center;">
+                            <i class="fas fa-shield-alt"></i> Secure payments powered by Razorpay
+                        </p>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function handleCustomAmount() {
+            const amountInput = document.getElementById('custom-amount');
+            const amount = parseFloat(amountInput?.value || '0');
+            
+            if (amount >= 10 && amount <= 100000) {
+                document.querySelector('.modal-overlay')?.remove();
+                showPaymentOptions(amount);
+            } else {
+                showNotification('Please enter amount between ₹10 and ₹100,000', 'error');
+            }
+        }
+
+        function showQRCode(method, amount) {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal" style="max-width: 400px;">
+                    <div class="modal-header">
+                        <h2>Scan QR Code</h2>
+                        <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div style="text-align: center; padding: 1.5rem;">
+                        <div style="background: white; padding: 1rem; border-radius: 10px; display: inline-block; margin-bottom: 1rem;">
+                            <div style="width: 200px; height: 200px; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">
+                                <span style="color: #333; font-size: 0.8rem;">QR Code for ₹${amount}</span>
+                            </div>
+                        </div>
+                        
+                        <p style="margin: 1rem 0; font-weight: bold;">Amount: ₹${amount}</p>
+                        <p style="opacity: 0.7; font-size: 0.9rem;">Scan with ${paymentGateways[method]?.name || 'your UPI app'}</p>
+                        
+                        <div style="background: rgba(0, 201, 183, 0.1); padding: 1rem; border-radius: 10px; margin-top: 1.5rem;">
+                            <p style="font-size: 0.9rem; margin: 0.5rem 0;">
+                                <strong>UPI ID:</strong> campmart@oksbi
+                            </p>
+                            <button class="btn btn-sm btn-secondary" onclick="copyUPIID()" style="margin-top: 0.5rem;">
+                                <i class="fas fa-copy"></i> Copy UPI ID
+                            </button>
+                        </div>
+                        
+                        <div style="margin-top: 1.5rem;">
+                            <button class="btn btn-primary" onclick="simulatePaymentComplete()">
+                                <i class="fas fa-check"></i> I've Completed Payment
+                            </button>
+                            <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()" style="margin-top: 0.5rem;">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function copyUPIID() {
+            const upiId = 'campmart@oksbi';
+            navigator.clipboard.writeText(upiId).then(() => {
+                showNotification('UPI ID copied to clipboard', 'success');
+            }).catch(() => {
+                const textArea = document.createElement('textarea');
+                textArea.value = upiId;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showNotification('UPI ID copied to clipboard', 'success');
+            });
+        }
+
+        function simulatePaymentComplete() {
+            const modal = document.querySelector('.modal-overlay');
+            if (modal) {
+                modal.remove();
+                showNotification('Verifying your payment...', 'info');
+                
+                setTimeout(() => {
+                    showNotification('Payment verified successfully!', 'success');
+                }, 1500);
+            }
+        }
+
+        // =================== ACCOUNT FUNCTIONS ===================
+        async function login(rollNumber, password, userType) {
+            try {
+                if (!rollNumber || !password || !userType) {
+                    throw new Error('Please fill all fields');
+                }
+
+                await new Promise(resolve => setTimeout(resolve, 500));
+
+                const user = usersDB.find(u => 
+                    u.rollNumber === rollNumber.trim() && 
+                    u.password === password &&
+                    u.userType === userType
+                );
+
+                if (!user) {
+                    throw new Error('Invalid credentials or user type');
+                }
+
+                authToken = btoa(JSON.stringify({ id: user.id, time: Date.now() }));
+                localStorage.setItem('campMartToken', authToken);
+                
+                currentUser = { ...user };
+                
+                showNotification('Login successful!', 'success');
+                updateNavigation();
+                switchPage(currentUser.userType === 'buyer' ? 'buyer' : 'seller');
+                
+                return { success: true, user: currentUser, token: authToken };
+            } catch (error) {
+                showNotification(error.message, 'error');
+                throw error;
+            }
+        }
+
+        async function register(userData) {
+            try {
+                if (!userData.name || !userData.rollNumber || !userData.password || !userData.userType || !userData.room) {
+                    throw new Error('Please fill all required fields');
+                }
+
+                if (userData.password.length < 6) {
+                    throw new Error('Password must be at least 6 characters');
+                }
+
+                if (userData.password !== userData.confirm) {
+                    throw new Error('Passwords do not match');
+                }
+
+                const existingUser = usersDB.find(u => u.rollNumber === userData.rollNumber.trim());
+                if (existingUser) {
+                    throw new Error('User with this roll number already exists');
+                }
+
+                await new Promise(resolve => setTimeout(resolve, 500));
+
+                const newUser = {
+                    id: usersDB.length + 1,
+                    rollNumber: userData.rollNumber.trim(),
+                    password: userData.password,
+                    name: userData.name.trim(),
+                    userType: userData.userType,
+                    room: userData.room.trim(),
+                    balance: userData.userType === 'buyer' ? 10000 : 0,
+                    referral: userData.referral || '',
+                    address: ''
+                };
+
+                usersDB.push(newUser);
+                localStorage.setItem('campMartUsers', JSON.stringify(usersDB));
+
+                authToken = btoa(JSON.stringify({ id: newUser.id, time: Date.now() }));
+                localStorage.setItem('campMartToken', authToken);
+                
+                currentUser = { ...newUser };
+                
+                showNotification('Account created successfully!', 'success');
+                updateNavigation();
+                switchPage(currentUser.userType === 'buyer' ? 'buyer' : 'seller');
+                
+                return { success: true, user: currentUser, token: authToken };
+            } catch (error) {
+                showNotification(error.message, 'error');
+                throw error;
+            }
+        }
+
+        async function logout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('campMartToken');
+            
+            showNotification('Logged out successfully', 'info');
+            updateNavigation();
+            switchPage('home');
+        }
+
+        async function checkAuth() {
+            if (!authToken) return false;
+
+            try {
+                const tokenData = JSON.parse(atob(authToken));
+                
+                const user = usersDB.find(u => u.id === tokenData.id);
+                
+                if (!user) {
+                    throw new Error('User not found');
+                }
+                
+                currentUser = { ...user };
+                return true;
+            } catch (error) {
+                authToken = null;
+                localStorage.removeItem('campMartToken');
+                return false;
+            }
+        }
+
+        // =================== PRODUCT FUNCTIONS ===================
+        function addProduct(productData) {
+            try {
+                if (!currentUser || currentUser.userType !== 'seller') {
+                    throw new Error('Only sellers can add products');
+                }
+
+                if (!productData.name || !productData.price || !productData.category || !productData.image) {
+                    throw new Error('Please fill all required fields');
+                }
+
+                if (productData.price <= 0) {
+                    throw new Error('Price must be greater than 0');
+                }
+
+                const newProduct = {
+                    id: sampleProducts.length + 1,
+                    name: productData.name,
+                    price: parseFloat(productData.price),
+                    category: productData.category,
+                    image: productData.image,
+                    description: productData.description || '',
+                    seller: currentUser.name,
+                    sellerId: currentUser.id,
+                    status: 'available',
+                    createdAt: new Date().toISOString().split('T')[0]
+                };
+
+                sampleProducts.push(newProduct);
+                localStorage.setItem('campMartProducts', JSON.stringify(sampleProducts));
+
+                showNotification('Product added successfully!', 'success');
+                
+                if (document.querySelector('.page-title')?.textContent.includes('Seller')) {
+                    switchPage('seller');
+                }
+                
+                return newProduct;
+            } catch (error) {
+                showNotification(error.message, 'error');
+                throw error;
+            }
+        }
+
+        function getMyProducts() {
+            if (!currentUser || currentUser.userType !== 'seller') return [];
+            return sampleProducts.filter(product => product.sellerId === currentUser.id);
+        }
+
+        function updateProduct(productId, productData) {
+            const productIndex = sampleProducts.findIndex(p => p.id === productId);
+            if (productIndex === -1) {
+                throw new Error('Product not found');
+            }
+
+            if (sampleProducts[productIndex].sellerId !== currentUser.id) {
+                throw new Error('You can only edit your own products');
+            }
+
+            sampleProducts[productIndex] = {
+                ...sampleProducts[productIndex],
+                ...productData,
+                price: parseFloat(productData.price)
+            };
+
+            localStorage.setItem('campMartProducts', JSON.stringify(sampleProducts));
+            return sampleProducts[productIndex];
+        }
+
+        function deleteProduct(productId) {
+            const productIndex = sampleProducts.findIndex(p => p.id === productId);
+            if (productIndex === -1) {
+                throw new Error('Product not found');
+            }
+
+            if (sampleProducts[productIndex].sellerId !== currentUser.id) {
+                throw new Error('You can only delete your own products');
+            }
+
+            sampleProducts.splice(productIndex, 1);
+            localStorage.setItem('campMartProducts', JSON.stringify(sampleProducts));
+            return true;
+        }
+
+        // =================== BANKING FUNCTIONS ===================
+        function addMoney() {
+            showQuickAddMoney();
+        }
+
+        function showWithdrawModal() {
+            if (!currentUser) return;
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal" style="max-width: 500px;">
+                    <div class="modal-header">
+                        <h2>Withdraw Funds</h2>
+                        <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <p style="opacity: 0.8; margin-bottom: 1rem;">Available Balance: <strong>₹${currentUser.balance}</strong></p>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Withdrawal Amount (₹)</label>
+                            <input type="number" id="withdraw-amount" class="form-input" placeholder="Enter amount" 
+                                   min="100" max="${currentUser.balance}" step="100">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Withdraw To</label>
+                            <select id="withdraw-method" class="form-select">
+                                <option value="">Select Method</option>
+                                <option value="bank">Bank Account</option>
+                                <option value="gpay">Google Pay</option>
+                                <option value="phonepe">PhonePe</option>
+                                <option value="paytm">Paytm Wallet</option>
+                            </select>
+                        </div>
+                        
+                        <div id="bank-details" style="display: none;">
+                            <div class="form-group">
+                                <label class="form-label">Account Number</label>
+                                <input type="text" id="account-number" class="form-input" placeholder="Enter account number">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">IFSC Code</label>
+                                <input type="text" id="ifsc-code" class="form-input" placeholder="Enter IFSC code">
+                            </div>
+                        </div>
+                        
+                        <div id="upi-details" style="display: none;">
+                            <div class="form-group">
+                                <label class="form-label">UPI ID</label>
+                                <input type="text" id="upi-id" class="form-input" placeholder="Enter UPI ID">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="btn btn-primary" style="flex: 1;" onclick="processWithdrawal()">
+                            <i class="fas fa-rupee-sign"></i> Withdraw Now
+                        </button>
+                        <button class="btn btn-secondary" style="flex: 1;" onclick="this.closest('.modal-overlay').remove()">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            const methodSelect = document.getElementById('withdraw-method');
+            const bankDetails = document.getElementById('bank-details');
+            const upiDetails = document.getElementById('upi-details');
+            
+            methodSelect.addEventListener('change', function() {
+                const value = this.value;
+                bankDetails.style.display = value === 'bank' ? 'block' : 'none';
+                upiDetails.style.display = ['gpay', 'phonepe', 'paytm'].includes(value) ? 'block' : 'none';
+            });
+        }
+
+        async function processWithdrawal() {
+            const amount = parseFloat(document.getElementById('withdraw-amount')?.value || '0');
+            const method = document.getElementById('withdraw-method')?.value;
+            
+            if (!amount || amount < 100) {
+                showNotification('Minimum withdrawal amount is ₹100', 'error');
+                return;
+            }
+            
+            if (amount > currentUser.balance) {
+                showNotification('Insufficient balance', 'error');
+                return;
+            }
+            
+            if (!method) {
+                showNotification('Please select withdrawal method', 'error');
+                return;
+            }
+            
+            try {
+                currentUser.balance -= amount;
+                
+                const userIndex = usersDB.findIndex(u => u.id === currentUser.id);
+                if (userIndex > -1) {
+                    usersDB[userIndex].balance = currentUser.balance;
+                    localStorage.setItem('campMartUsers', JSON.stringify(usersDB));
+                }
+                
+                const transaction = {
+                    id: Date.now(),
+                    userId: currentUser.id,
+                    type: 'withdrawal',
+                    amount: -amount,
+                    method: method,
+                    status: 'processing',
+                    date: new Date().toLocaleString(),
+                    reference: 'WD' + Date.now().toString().slice(-8)
+                };
+                
+                let transactions = JSON.parse(localStorage.getItem('campMartTransactions')) || [];
+                transactions.push(transaction);
+                localStorage.setItem('campMartTransactions', JSON.stringify(transactions));
+                
+                document.querySelector('.modal-overlay')?.remove();
+                
+                showNotification(`Withdrawal request for ₹${amount} submitted successfully! It will be processed within 24 hours.`, 'success');
+                
+                updateNavigation();
+                
+                if (document.querySelector('.page-title')?.textContent.includes('Banking')) {
+                    switchPage('banking');
+                }
+                
+            } catch (error) {
+                showNotification('Withdrawal failed. Please try again.', 'error');
+            }
+        }
+
+        function showTransactionHistory() {
+            if (!currentUser) return;
+            
+            const transactions = JSON.parse(localStorage.getItem('campMartTransactions')) || [];
+            const userTransactions = transactions.filter(t => t.userId === currentUser.id);
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal" style="max-width: 600px;">
+                    <div class="modal-header">
+                        <h2>Transaction History</h2>
+                        <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div style="max-height: 60vh; overflow-y: auto;">
+                        ${userTransactions.length === 0 ? `
+                            <div style="text-align: center; padding: 3rem;">
+                                <i class="fas fa-history" style="font-size: 3rem; opacity: 0.3; margin-bottom: 1rem;"></i>
+                                <p style="opacity: 0.7;">No transactions yet</p>
+                            </div>
+                        ` : `
+                            <div style="padding: 0.5rem;">
+                                ${userTransactions.slice().reverse().map(transaction => `
+                                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        <div>
+                                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                                <i class="fas fa-${transaction.type === 'deposit' ? 'arrow-down' : 'arrow-up'}" 
+                                                   style="color: ${transaction.amount > 0 ? 'var(--success-color)' : 'var(--danger-color)'};"></i>
+                                                <div>
+                                                    <p style="font-weight: bold; margin: 0;">${transaction.type.charAt(0).toUpperCase() + transaction.type.slice(1)}</p>
+                                                    <p style="font-size: 0.9rem; opacity: 0.7; margin: 0.2rem 0 0 0;">
+                                                        ${transaction.date} • ${transaction.method}
+                                                    </p>
+                                                    <p style="font-size: 0.8rem; opacity: 0.5; margin: 0.2rem 0 0 0;">
+                                                        Ref: ${transaction.reference}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div style="text-align: right;">
+                                            <p style="color: ${transaction.amount > 0 ? 'var(--success-color)' : 'var(--danger-color)'}; font-weight: bold; margin: 0;">
+                                                ${transaction.amount > 0 ? '+' : ''}₹${Math.abs(transaction.amount)}
+                                            </p>
+                                            <span style="font-size: 0.8rem; padding: 0.2rem 0.5rem; border-radius: 10px; 
+                                                  background: ${transaction.status === 'completed' ? 'rgba(16, 185, 129, 0.2)' : 
+                                                    transaction.status === 'processing' ? 'rgba(245, 158, 11, 0.2)' : 
+                                                    'rgba(239, 68, 68, 0.2)'};
+                                                  color: ${transaction.status === 'completed' ? 'var(--success-color)' : 
+                                                    transaction.status === 'processing' ? 'var(--warning-color)' : 
+                                                    'var(--danger-color)'};">
+                                                ${transaction.status}
+                                            </span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                        <button class="btn btn-secondary" style="width: 100%;" onclick="this.closest('.modal-overlay').remove()">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function generateRecentTransactions() {
+            if (!currentUser) return '<p style="opacity: 0.7; text-align: center;">No transactions yet</p>';
+            
+            const transactions = JSON.parse(localStorage.getItem('campMartTransactions')) || [];
+            const userTransactions = transactions.filter(t => t.userId === currentUser.id);
+            const recentTransactions = userTransactions.slice(-5).reverse();
+            
+            if (recentTransactions.length === 0) {
+                return '<p style="opacity: 0.7; text-align: center;">No transactions yet</p>';
+            }
+            
+            return recentTransactions.map(transaction => `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <div>
+                        <p style="margin: 0; font-weight: bold;">
+                            ${transaction.type === 'deposit' ? 'Added Money' : 'Withdrawal'}
+                        </p>
+                        <p style="font-size: 0.9rem; opacity: 0.7; margin: 0.2rem 0 0 0;">
+                            ${transaction.date.split(',')[0]} • ${transaction.method}
+                        </p>
+                    </div>
+                    <div style="text-align: right;">
+                        <p style="color: ${transaction.amount > 0 ? 'var(--success-color)' : 'var(--danger-color)'}; font-weight: bold; margin: 0;">
+                            ${transaction.amount > 0 ? '+' : ''}₹${Math.abs(transaction.amount)}
+                        </p>
+                        <p style="font-size: 0.8rem; opacity: 0.7; margin: 0.2rem 0 0 0;">
+                            ${transaction.status}
+                        </p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =================== PAGE MANAGEMENT ===================
+        async function switchPage(pageName) {
+            const pages = {
+                home: {
+                    title: 'Welcome to CAMP MART',
+                    content: `
+                        <div class="page">
+                            <div class="container">
+                                <h1 class="page-title">Your Campus Marketplace</h1>
+                                <div style="text-align: center; margin-bottom: 3rem;">
+                                    <p style="font-size: 1.2rem; max-width: 800px; margin: 0 auto 2rem; opacity: 0.9;">
+                                        Connect with fellow students to buy and sell textbooks, electronics, furniture, and more!
+                                    </p>
+                                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                                        <button class="btn btn-primary" onclick="switchPage('products')">
+                                            <i class="fas fa-store"></i> Browse Products
+                                        </button>
+                                        ${!currentUser ? `
+                                            <button class="btn btn-secondary" onclick="switchPage('login')">
+                                                <i class="fas fa-sign-in-alt"></i> Login to Start
+                                            </button>
+                                        ` : ''}
+                                        ${currentUser && currentUser.userType === 'buyer' ? `
+                                            <button class="btn btn-success" onclick="switchPage('cart')">
+                                                <i class="fas fa-shopping-cart"></i> View Cart
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+                },
+
+                login: {
+                    title: 'Login',
+                    content: `
+                        <div class="page">
+                            <div class="container" style="max-width: 500px;">
+                                <h1 class="page-title">Login</h1>
+                                <div style="background: rgba(255, 255, 255, 0.05); padding: 2rem; border-radius: 15px;">
+                                    <div class="form-group">
+                                        <label class="form-label">Roll Number</label>
+                                        <input type="text" id="login-roll" class="form-input" placeholder="Enter your roll number">
+                                        <div id="login-roll-error" class="error-message"></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Password</label>
+                                        <input type="password" id="login-password" class="form-input" placeholder="Enter your password">
+                                        <div id="login-password-error" class="error-message"></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Login As</label>
+                                        <select id="login-user-type" class="form-select" required>
+                                            <option value="">Select Role</option>
+                                            <option value="buyer">Buyer</option>
+                                            <option value="seller">Seller</option>
+                                        </select>
+                                        <div id="login-type-error" class="error-message"></div>
+                                    </div>
+                                    <button class="btn btn-primary" style="width: 100%;" onclick="handleLoginSubmit()">
+                                        <i class="fas fa-sign-in-alt"></i> Login
+                                    </button>
+                                    <p style="text-align: center; margin-top: 1rem; opacity: 0.7;">
+                                        Don't have an account? 
+                                        <a href="#" onclick="switchPage('signup')" style="color: var(--accent-color);">Sign up here</a>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    `
+                },
+
+                signup: {
+                    title: 'Create Account',
+                    content: `
+                        <div class="page">
+                            <div class="container" style="max-width: 500px;">
+                                <h1 class="page-title">Sign Up</h1>
+                                <div style="background: rgba(255, 255, 255, 0.05); padding: 2rem; border-radius: 15px;">
+                                    <div class="form-group">
+                                        <label class="form-label">Student Name *</label>
+                                        <input type="text" id="signup-name" class="form-input" placeholder="Enter your full name" required>
+                                        <div id="signup-name-error" class="error-message"></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Roll Number *</label>
+                                        <input type="text" id="signup-roll" class="form-input" placeholder="Enter your roll number" required>
+                                        <div id="signup-roll-error" class="error-message"></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Password * (min. 6 characters)</label>
+                                        <input type="password" id="signup-password" class="form-input" placeholder="Create a password" required minlength="6">
+                                        <div id="signup-password-error" class="error-message"></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Confirm Password *</label>
+                                        <input type="password" id="signup-confirm" class="form-input" placeholder="Confirm password" required>
+                                        <div id="signup-confirm-error" class="error-message"></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">User Type *</label>
+                                        <select id="signup-user-type" class="form-select" required>
+                                            <option value="">Select Type</option>
+                                            <option value="buyer">Buyer</option>
+                                            <option value="seller">Seller</option>
+                                        </select>
+                                        <div id="signup-type-error" class="error-message"></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Referral Number (Optional)</label>
+                                        <input type="text" id="signup-referral" class="form-input" placeholder="Enter referral number">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Room Number *</label>
+                                        <input type="text" id="signup-room" class="form-input" placeholder="Enter your room number" required>
+                                        <div id="signup-room-error" class="error-message"></div>
+                                    </div>
+                                    <button class="btn btn-primary" style="width: 100%;" onclick="handleSignupSubmit()">
+                                        <i class="fas fa-user-plus"></i> Create Account
+                                    </button>
+                                    <p style="text-align: center; margin-top: 1rem; opacity: 0.7;">
+                                        Already have an account? 
+                                        <a href="#" onclick="switchPage('login')" style="color: var(--accent-color);">Login here</a>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    `
+                },
+
+                products: {
+                    title: 'Products',
+                    content: `
+                        <div class="page">
+                            <div class="container">
+                                <h1 class="page-title">All Products</h1>
+                                <div class="products-grid">
+                                    ${generateProductCards()}
+                                </div>
+                            </div>
+                        </div>
+                    `
+                },
+
+                buyer: {
+                    title: 'Buyer Dashboard',
+                    content: `
+                        <div class="page">
+                            <div class="container">
+                                <h1 class="page-title">Buyer Dashboard</h1>
+                                ${currentUser ? `
+                                    <div style="background: rgba(0, 201, 183, 0.1); padding: 2rem; border-radius: 15px; margin-bottom: 2rem;">
+                                        <h2>Welcome, ${currentUser.name}!</h2>
+                                        <p>Your balance: <strong>₹${currentUser.balance || '0'}</strong></p>
+                                        <p>Items in cart: <strong id="cart-items-count">${cart.reduce((sum, item) => sum + item.quantity, 0)}</strong></p>
+                                        <p>Roll Number: ${currentUser.rollNumber}</p>
+                                        <p>Room: ${currentUser.room}</p>
+                                        <p>Account Type: ${currentUser.userType}</p>
+                                    </div>
+                                ` : ''}
+                                
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 2rem;">
+                                    <div class="product-card" onclick="switchPage('products')">
+                                        <div class="product-image" style="background: rgba(255, 107, 53, 0.1); display: flex; align-items: center; justify-content: center; font-size: 4rem;">
+                                            <i class="fas fa-search"></i>
+                                        </div>
+                                        <div class="product-info">
+                                            <h3>Browse Products</h3>
+                                            <p>Find what you need from campus sellers</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="product-card" onclick="switchPage('cart')">
+                                        <div class="product-image" style="background: rgba(0, 201, 183, 0.1); display: flex; align-items: center; justify-content: center; font-size: 4rem;">
+                                            <i class="fas fa-shopping-cart"></i>
+                                        </div>
+                                        <div class="product-info">
+                                            <h3>My Cart</h3>
+                                            <p>${cart.length} items, Total: ₹${getCartTotal().toFixed(2)}</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="product-card" onclick="switchPage('orders')">
+                                        <div class="product-image" style="background: rgba(255, 165, 0, 0.1); display: flex; align-items: center; justify-content: center; font-size: 4rem;">
+                                            <i class="fas fa-shopping-bag"></i>
+                                        </div>
+                                        <div class="product-info">
+                                            <h3>My Orders</h3>
+                                            <p>Track your purchases and deliveries</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="product-card" onclick="switchPage('banking')">
+                                        <div class="product-image" style="background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; font-size: 4rem;">
+                                            <i class="fas fa-wallet"></i>
+                                        </div>
+                                        <div class="product-info">
+                                            <h3>Wallet</h3>
+                                            <p>Manage your balance and transactions</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+                },
+
+                cart: {
+                    title: 'Shopping Cart',
+                    content: `
+                        <div class="page">
+                            <div class="container">
+                                <h1 class="page-title">Shopping Cart</h1>
+                                ${generateCartContent()}
+                            </div>
+                        </div>
+                    `
+                },
+
+                seller: {
+                    title: 'Seller Dashboard',
+                    content: `
+                        <div class="page">
+                            <div class="container">
+                                <h1 class="page-title">Seller Dashboard</h1>
+                                ${currentUser ? `
+                                    <div style="background: rgba(0, 201, 183, 0.1); padding: 2rem; border-radius: 15px; margin-bottom: 2rem;">
+                                        <h2>Welcome, ${currentUser.name}!</h2>
+                                        <p>Your balance: <strong>₹${currentUser.balance || '0'}</strong></p>
+                                        <p>Total Products: <strong>${getMyProducts().length}</strong></p>
+                                        <p>Roll Number: ${currentUser.rollNumber}</p>
+                                        <p>Room: ${currentUser.room}</p>
+                                        <p>Account Type: ${currentUser.userType}</p>
+                                    </div>
+                                    
+                                    <div class="dashboard-cards">
+                                        <div class="dashboard-card" onclick="showAddProductForm()">
+                                            <i class="fas fa-plus-circle"></i>
+                                            <h3>Add New Product</h3>
+                                            <p>List a new item for sale</p>
+                                        </div>
+                                        
+                                        <div class="dashboard-card" onclick="showMyProducts()">
+                                            <i class="fas fa-boxes"></i>
+                                            <h3>My Products</h3>
+                                            <p>${getMyProducts().length} items listed</p>
+                                        </div>
+                                        
+                                        <div class="dashboard-card" onclick="showSellerOrders()">
+                                            <i class="fas fa-chart-line"></i>
+                                            <h3>Sales Analytics</h3>
+                                            <p>View your sales performance</p>
+                                        </div>
+                                        
+                                        <div class="dashboard-card" onclick="switchPage('banking')">
+                                            <i class="fas fa-wallet"></i>
+                                            <h3>Earnings</h3>
+                                            <p>Manage your wallet</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="seller-content"></div>
+                                ` : `
+                                    <div style="text-align: center; padding: 3rem; background: rgba(255, 255, 255, 0.05); border-radius: 15px;">
+                                        <p style="font-size: 1.2rem; margin-bottom: 1rem;">Please login as a seller to access this dashboard</p>
+                                        <button class="btn btn-primary" onclick="switchPage('login')">
+                                            <i class="fas fa-sign-in-alt"></i> Login as Seller
+                                        </button>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    `
+                },
+
+                orders: {
+                    title: 'My Orders',
+                    content: `
+                        <div class="page">
+                            <div class="container">
+                                <h1 class="page-title">My Orders</h1>
+                                ${currentUser ? `
+                                    <div style="background: rgba(255, 107, 53, 0.1); padding: 2rem; border-radius: 15px; margin-bottom: 2rem;">
+                                        <h3>Order History</h3>
+                                        ${generateOrders()}
+                                    </div>
+                                ` : `
+                                    <div style="text-align: center; padding: 3rem; background: rgba(255, 255, 255, 0.05); border-radius: 15px;">
+                                        <p style="font-size: 1.2rem; margin-bottom: 1rem;">Please login to view your orders</p>
+                                        <button class="btn btn-primary" onclick="switchPage('login')">
+                                            <i class="fas fa-sign-in-alt"></i> Login
+                                        </button>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    `
+                },
+
+                banking: {
+                    title: 'Banking',
+                    content: `
+                        <div class="page">
+                            <div class="container">
+                                <h1 class="page-title">Banking & Wallet</h1>
+                                
+                                ${currentUser ? `
+                                    <!-- Wallet Balance Card -->
+                                    <div style="background: var(--gradient); padding: 2rem; border-radius: 15px; margin-bottom: 2rem; color: white;">
+                                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                                            <div>
+                                                <h2 style="margin: 0 0 0.5rem 0;">Wallet Balance</h2>
+                                                <p style="opacity: 0.9; margin: 0;">${currentUser.name} • ${currentUser.rollNumber}</p>
+                                            </div>
+                                            <div style="text-align: right;">
+                                                <div style="font-size: 3rem; font-weight: bold; line-height: 1;">₹${currentUser.balance || '0'}</div>
+                                                <p style="opacity: 0.9;">Available for shopping</p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+                                            <button class="btn" style="background: rgba(255,255,255,0.2); color: white;" onclick="addMoney()">
+                                                <i class="fas fa-plus-circle"></i> Add Money
+                                            </button>
+                                            <button class="btn" style="background: rgba(255,255,255,0.2); color: white;" onclick="showWithdrawModal()">
+                                                <i class="fas fa-rupee-sign"></i> Withdraw
+                                            </button>
+                                            <button class="btn" style="background: rgba(255,255,255,0.2); color: white;" onclick="showTransactionHistory()">
+                                                <i class="fas fa-history"></i> History
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Quick Actions -->
+                                    <h2 style="color: var(--accent-color); margin: 2rem 0 1rem 0;">Quick Actions</h2>
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                                        <div class="quick-amount-btn" onclick="showPaymentOptions(100)">
+                                            <div style="font-size: 1.5rem; font-weight: bold;">₹100</div>
+                                            <div style="font-size: 0.8rem; opacity: 0.8;">Add Instantly</div>
+                                        </div>
+                                        <div class="quick-amount-btn" onclick="showPaymentOptions(500)">
+                                            <div style="font-size: 1.5rem; font-weight: bold;">₹500</div>
+                                            <div style="font-size: 0.8rem; opacity: 0.8;">Add Instantly</div>
+                                        </div>
+                                        <div class="quick-amount-btn" onclick="showPaymentOptions(1000)">
+                                            <div style="font-size: 1.5rem; font-weight: bold;">₹1000</div>
+                                            <div style="font-size: 0.8rem; opacity: 0.8;">Add Instantly</div>
+                                        </div>
+                                        <div class="quick-amount-btn" onclick="showPaymentOptions(2000)">
+                                            <div style="font-size: 1.5rem; font-weight: bold;">₹2000</div>
+                                            <div style="font-size: 0.8rem; opacity: 0.8;">Add Instantly</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Payment Methods -->
+                                    <h2 style="color: var(--accent-color); margin: 2rem 0 1rem 0;">Payment Methods</h2>
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                                        <div style="background: rgba(255, 255, 255, 0.05); padding: 1.5rem; border-radius: 15px; border: 1px solid rgba(255, 107, 53, 0.1);">
+                                            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                                                <i class="fab fa-google-pay" style="font-size: 2rem; color: #4285F4;"></i>
+                                                <div>
+                                                    <h3 style="margin: 0;">Google Pay</h3>
+                                                    <p style="opacity: 0.7; margin: 0.2rem 0 0 0; font-size: 0.9rem;">Fast & Secure</p>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-primary" style="width: 100%;" onclick="showPaymentOptions(100)">
+                                                <i class="fab fa-google-pay"></i> Pay with GPay
+                                            </button>
+                                        </div>
+                                        
+                                        <div style="background: rgba(255, 255, 255, 0.05); padding: 1.5rem; border-radius: 15px; border: 1px solid rgba(0, 201, 183, 0.1);">
+                                            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                                                <i class="fas fa-mobile-alt" style="font-size: 2rem; color: #5F259F;"></i>
+                                                <div>
+                                                    <h3 style="margin: 0;">PhonePe</h3>
+                                                    <p style="opacity: 0.7; margin: 0.2rem 0 0 0; font-size: 0.9rem;">UPI Payments</p>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-primary" style="width: 100%; background: #5F259F;" onclick="showPaymentOptions(100)">
+                                                <i class="fas fa-mobile-alt"></i> Pay with PhonePe
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Recent Transactions -->
+                                    <div style="margin-top: 3rem;">
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                            <h2 style="color: var(--accent-color); margin: 0;">Recent Transactions</h2>
+                                            <button class="btn btn-secondary btn-sm" onclick="showTransactionHistory()">
+                                                View All
+                                            </button>
+                                        </div>
+                                        <div style="background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: 10px; margin-top: 1rem;">
+                                            ${generateRecentTransactions()}
+                                        </div>
+                                    </div>
+                                ` : `
+                                    <div style="text-align: center; padding: 3rem; background: rgba(255, 255, 255, 0.05); border-radius: 15px;">
+                                        <i class="fas fa-wallet" style="font-size: 4rem; color: var(--accent-color); margin-bottom: 1rem;"></i>
+                                        <p style="font-size: 1.2rem; margin-bottom: 1rem;">Please login to access wallet features</p>
+                                        <button class="btn btn-primary" onclick="switchPage('login')">
+                                            <i class="fas fa-sign-in-alt"></i> Login to Continue
+                                        </button>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    `
+                },
+
+                profile: {
+                    title: 'Profile',
+                    content: `
+                        <div class="page">
+                            <div class="container" style="max-width: 600px;">
+                                <h1 class="page-title">My Profile</h1>
+                                <div style="background: rgba(255, 255, 255, 0.05); padding: 2rem; border-radius: 15px;">
+                                    ${currentUser ? `
+                                        <div style="margin-bottom: 2rem;">
+                                            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                                                <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--gradient); display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                                                    ${currentUser.name.charAt(0).toUpperCase()}
+                                                </div>
+                                                <div>
+                                                    <h3>${currentUser.name}</h3>
+                                                    <p>${currentUser.rollNumber}</p>
+                                                    <p>${currentUser.userType} • Room ${currentUser.room}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label class="form-label">Name</label>
+                                            <input type="text" id="profile-name" class="form-input" value="${currentUser.name}">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Room Number</label>
+                                            <input type="text" id="profile-room" class="form-input" value="${currentUser.room}">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Address</label>
+                                            <input type="text" id="profile-address" class="form-input" value="${currentUser.address || ''}" placeholder="Enter your address">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Referral Number</label>
+                                            <input type="text" id="profile-referral" class="form-input" value="${currentUser.referral || ''}">
+                                        </div>
+                                        
+                                        <button class="btn btn-primary" style="width: 100%; margin-top: 1rem;" onclick="updateProfile()">
+                                            <i class="fas fa-save"></i> Save Changes
+                                        </button>
+                                    ` : `
+                                        <p style="text-align: center; opacity: 0.7;">Please login to view profile</p>
+                                        <button class="btn btn-primary" style="width: 100%; margin-top: 1rem;" onclick="switchPage('login')">
+                                            <i class="fas fa-sign-in-alt"></i> Login
+                                        </button>
+                                    `}
+                                </div>
+                            </div>
+                        </div>
+                    `
+                },
+
+                about: {
+                    title: 'About Us',
+                    content: `
+                        <div class="page">
+                            <div class="container">
+                                <h1 class="page-title">About CAMP MART</h1>
+                                <div style="background: rgba(255, 255, 255, 0.05); padding: 3rem; border-radius: 15px; margin-bottom: 2rem;">
+                                    <p style="font-size: 1.2rem; line-height: 1.8; margin-bottom: 2rem;">
+                                        CAMP MART is a revolutionary campus e-commerce platform designed exclusively for students. 
+                                        We connect buyers and sellers within the campus community, making it easy to buy and sell 
+                                        textbooks, electronics, furniture, and other essentials.
+                                    </p>
+                                    
+                                    <h2 style="color: var(--accent-color); margin-bottom: 1rem;">Development Team</h2>
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 2rem 0;">
+                                        ${['PRAJAN KUMAR M', 'SETHUNARAYAN', 'NALIN KUMAR K M', 'YAALAPATHY S', 'SIVA K', 'SETHUPATHI S', 'SREE SAMESH', 'VIJAY KUMAR V']
+                                            .map(name => `
+                                                <div style="background: rgba(0, 201, 183, 0.1); padding: 1rem; border-radius: 10px; text-align: center;">
+                                                    <i class="fas fa-user" style="color: var(--accent-color); font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                                                    <p>${name}</p>
+                                                </div>
+                                            `).join('')
+                                        }
+                                    </div>
+                                    
+                                    <div style="text-align: center; margin-top: 2rem; padding: 2rem; background: rgba(255, 107, 53, 0.1); border-radius: 10px;">
+                                        <p style="font-style: italic; font-size: 1.1rem;">
+                                            "This project is made for academic purposes to demonstrate a fully functional campus e-commerce platform."
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+                }
+            };
+
+            if (!pages[pageName]) {
+                pageName = 'home';
+            }
+
+            const page = pages[pageName];
+            const container = document.getElementById('page-container');
+            
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            container.innerHTML = page.content;
+            
+            document.title = `${page.title} - CAMP MART`;
+            
+            document.querySelector('.nav-links').classList.remove('show');
+        }
+
+        function generateProductCards() {
+            if (sampleProducts.length === 0) {
+                return `
+                    <div style="text-align: center; padding: 3rem; background: rgba(255, 255, 255, 0.05); border-radius: 15px;">
+                        <i class="fas fa-box-open" style="font-size: 4rem; color: var(--accent-color); margin-bottom: 1rem;"></i>
+                        <h3>No Products Available</h3>
+                        <p style="opacity: 0.7; margin-bottom: 1.5rem;">Be the first to list a product!</p>
+                        ${currentUser && currentUser.userType === 'seller' ? `
+                            <button class="btn btn-primary" onclick="switchPage('seller')">
+                                <i class="fas fa-plus-circle"></i> Add Your First Product
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            return sampleProducts.map(product => `
+                <div class="product-card">
+                    <div class="product-image" style="display: flex; align-items: center; justify-content: center; font-size: 4rem; background: rgba(255, 107, 53, 0.1);">
+                        ${product.image}
+                    </div>
+                    <div class="product-info">
+                        <h3>${product.name}</h3>
+                        <p style="opacity: 0.7; margin: 0.5rem 0;">${product.description}</p>
+                        <p class="product-seller">Seller: ${product.seller}</p>
+                        <p class="product-price">₹${product.price}</p>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <button class="btn btn-secondary" onclick="addToCart(${product.id})" 
+                                    ${!currentUser || currentUser.userType !== 'buyer' || product.status !== 'available' ? 'disabled' : ''}>
+                                <i class="fas fa-cart-plus"></i> Add to Cart
+                            </button>
+                            <button class="btn btn-primary" onclick="buyNow(${product.id})" 
+                                    ${!currentUser || currentUser.userType !== 'buyer' || product.status !== 'available' ? 'disabled' : ''}>
+                                <i class="fas fa-shopping-cart"></i> Buy Now
+                            </button>
+                            ${currentUser && currentUser.id === product.sellerId ? `
+                                <button class="btn btn-warning btn-sm" onclick="editProduct(${product.id})">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                            ` : ''}
+                        </div>
+                        ${product.status !== 'available' ? '<p style="color: var(--danger-color); margin-top: 0.5rem;">Sold Out</p>' : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function generateCartContent() {
+            if (!currentUser || currentUser.userType !== 'buyer') {
+                return `
+                    <div style="text-align: center; padding: 3rem; background: rgba(255, 255, 255, 0.05); border-radius: 15px;">
+                        <p style="font-size: 1.2rem; margin-bottom: 1rem;">Please login as a buyer to view cart</p>
+                        <button class="btn btn-primary" onclick="switchPage('login')">
+                            <i class="fas fa-sign-in-alt"></i> Login as Buyer
+                        </button>
+                    </div>
+                `;
+            }
+
+            if (cart.length === 0) {
+                return `
+                    <div class="empty-cart">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h3>Your cart is empty</h3>
+                        <p style="margin: 1rem 0; opacity: 0.7;">Add some products to your cart to get started!</p>
+                        <button class="btn btn-primary" onclick="switchPage('products')">
+                            <i class="fas fa-store"></i> Browse Products
+                        </button>
+                    </div>
+                `;
+            }
+
+            const cartItems = cart.map(item => {
+                const product = sampleProducts.find(p => p.id === item.productId);
+                if (!product) return '';
+                
+                return `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <div class="cart-item-emoji">${product.image}</div>
+                            <div class="cart-item-details">
+                                <h4>${product.name}</h4>
+                                <p style="opacity: 0.7; margin: 0.5rem 0;">${product.description}</p>
+                                <p>Seller: ${product.seller}</p>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <button class="btn btn-sm btn-secondary" onclick="updateCartQuantity(${product.id}, ${item.quantity - 1})" ${item.quantity <= 1 ? 'disabled' : ''}>
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <span style="min-width: 30px; text-align: center;">${item.quantity}</span>
+                                <button class="btn btn-sm btn-secondary" onclick="updateCartQuantity(${product.id}, ${item.quantity + 1})">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div style="text-align: right;">
+                                <p class="cart-item-price">₹${(product.price * item.quantity).toFixed(2)}</p>
+                                <p style="font-size: 0.9rem; opacity: 0.7;">₹${product.price} each</p>
+                            </div>
+                            <button class="btn btn-danger btn-sm" onclick="removeFromCart(${product.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const totalAmount = getCartTotal();
+            
+            return `
+                <div class="cart-container">
+                    <div class="cart-items">
+                        ${cartItems}
+                    </div>
+                    
+                    <div class="cart-summary">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                            <span>Subtotal:</span>
+                            <span>₹${totalAmount.toFixed(2)}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                            <span>Items in cart:</span>
+                            <span>${cart.reduce((sum, item) => sum + item.quantity, 0)}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem; font-size: 1.2rem; font-weight: bold;">
+                            <span>Total:</span>
+                            <span style="color: var(--accent-color);">₹${totalAmount.toFixed(2)}</span>
+                        </div>
+                        
+                        <div class="cart-actions">
+                            <button class="btn btn-primary" style="flex: 2;" onclick="processCheckout()" ${currentUser.balance < totalAmount ? 'disabled' : ''}>
+                                <i class="fas fa-lock"></i> Checkout
+                            </button>
+                            <button class="btn btn-secondary" style="flex: 1;" onclick="clearCart()">
+                                <i class="fas fa-trash"></i> Clear Cart
+                            </button>
+                        </div>
+                        
+                        ${currentUser.balance < totalAmount ? `
+                            <div style="margin-top: 1rem; padding: 1rem; background: rgba(239, 68, 68, 0.1); border-radius: 10px;">
+                                <p style="color: var(--danger-color); margin: 0;">
+                                    <i class="fas fa-exclamation-circle"></i> 
+                                    Insufficient balance. Required: ₹${totalAmount.toFixed(2)}, Available: ₹${currentUser.balance}
+                                </p>
+                                <button class="btn btn-success btn-sm" style="margin-top: 0.5rem;" onclick="switchPage('banking')">
+                                    <i class="fas fa-wallet"></i> Add Money
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateMyProductsList() {
+            const myProducts = getMyProducts();
+            
+            if (myProducts.length === 0) {
+                return `
+                    <div style="text-align: center; padding: 2rem; background: rgba(255, 255, 255, 0.05); border-radius: 10px;">
+                        <p style="font-size: 1.1rem; margin-bottom: 1rem;">You haven't listed any products yet.</p>
+                        <button class="btn btn-primary" onclick="showAddProductForm()">
+                            <i class="fas fa-plus-circle"></i> Add Your First Product
+                        </button>
+                    </div>
+                `;
+            }
+            
+            return `
+                <h3 style="margin-bottom: 1rem;">My Listed Products (${myProducts.length})</h3>
+                <div class="my-products-list">
+                    ${myProducts.map(product => `
+                        <div class="my-product-item">
+                            <div class="my-product-info">
+                                <div class="my-product-emoji">${product.image}</div>
+                                <div>
+                                    <h4>${product.name}</h4>
+                                    <p>₹${product.price} • ${product.category}</p>
+                                    <p style="font-size: 0.9rem; opacity: 0.7;">${product.description}</p>
+                                </div>
+                                <span class="status-badge ${product.status === 'available' ? 'status-active' : 'status-sold'}">
+                                    ${product.status === 'available' ? 'Available' : 'Sold'}
+                                </span>
+                            </div>
+                            <div class="my-product-actions">
+                                <button class="btn btn-secondary" onclick="editProduct(${product.id})">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="btn btn-danger" onclick="deleteProductPrompt(${product.id})">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function showAddProductForm() {
+            const sellerContent = document.getElementById('seller-content');
+            if (!sellerContent) return;
+            
+            sellerContent.innerHTML = `
+                <div class="add-product-form">
+                    <h2 style="color: var(--accent-color); margin-bottom: 1.5rem;">
+                        <i class="fas fa-plus-circle"></i> Add New Product
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Product Name *</label>
+                        <input type="text" id="product-name" class="form-input" placeholder="Enter product name" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Price (₹) *</label>
+                            <input type="number" id="product-price" class="form-input" placeholder="Enter price" min="0.01" step="0.01" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Category *</label>
+                            <select id="product-category" class="form-select" required>
+                                <option value="">Select Category</option>
+                                ${productCategories.map(cat => `<option value="${cat}">${cat}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Product Image (Emoji)</label>
+                        <div class="emoji-picker" id="emoji-picker">
+                            ${productEmojis.map(emoji => `
+                                <div class="emoji-option" onclick="selectEmoji('${emoji}', this)">${emoji}</div>
+                            `).join('')}
+                        </div>
+                        <input type="hidden" id="product-emoji" value="📦">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea id="product-description" class="textarea" placeholder="Describe your product..." rows="3"></textarea>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button class="btn btn-primary" onclick="submitProduct()">
+                            <i class="fas fa-plus-circle"></i> Add Product
+                        </button>
+                        <button class="btn btn-secondary" onclick="showMyProducts()">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showMyProducts() {
+            const sellerContent = document.getElementById('seller-content');
+            if (!sellerContent) return;
+            
+            sellerContent.innerHTML = `
+                <div style="margin-top: 2rem;">
+                    ${generateMyProductsList()}
+                </div>
+            `;
+        }
+
+        function showSellerOrders() {
+            const sellerContent = document.getElementById('seller-content');
+            if (!sellerContent) return;
+            
+            const myOrders = ordersDB.filter(order => {
+                const product = sampleProducts.find(p => p.id === order.productId);
+                return product && product.sellerId === currentUser.id;
+            });
+            
+            sellerContent.innerHTML = `
+                <div style="background: rgba(255, 255, 255, 0.05); padding: 2rem; border-radius: 15px; margin-top: 2rem;">
+                    <h2 style="color: var(--accent-color); margin-bottom: 1.5rem;">
+                        <i class="fas fa-chart-line"></i> Sales Analytics
+                    </h2>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                        <div style="background: rgba(0, 201, 183, 0.1); padding: 1rem; border-radius: 10px;">
+                            <h3>Total Sales</h3>
+                            <p style="font-size: 1.5rem; font-weight: bold;">₹${myOrders.reduce((sum, order) => sum + order.price, 0).toFixed(2)}</p>
+                        </div>
+                        
+                        <div style="background: rgba(255, 107, 53, 0.1); padding: 1rem; border-radius: 10px;">
+                            <h3>Total Orders</h3>
+                            <p style="font-size: 1.5rem; font-weight: bold;">${myOrders.length}</p>
+                        </div>
+                        
+                        <div style="background: rgba(16, 185, 129, 0.1); padding: 1rem; border-radius: 10px;">
+                            <h3>Products Listed</h3>
+                            <p style="font-size: 1.5rem; font-weight: bold;">${getMyProducts().length}</p>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-bottom: 1rem;">Recent Orders</h3>
+                    ${myOrders.length === 0 ? `
+                        <p style="text-align: center; opacity: 0.7; padding: 2rem;">No orders yet</p>
+                    ` : `
+                        <div style="background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: 10px;">
+                            ${myOrders.slice(0, 5).map(order => {
+                                const product = sampleProducts.find(p => p.id === order.productId);
+                                return `
+                                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        <div>
+                                            <p>${product ? product.name : 'Unknown Product'}</p>
+                                            <p style="font-size: 0.9rem; opacity: 0.7;">${order.date}</p>
+                                            <p style="font-size: 0.9rem; opacity: 0.7;">Quantity: ${order.quantity || 1}</p>
+                                        </div>
+                                        <div style="text-align: right;">
+                                            <p style="color: var(--success-color);">₹${order.price}</p>
+                                            <p style="font-size: 0.9rem; opacity: 0.7;">${order.status}</p>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function generateOrders() {
+            const userOrders = ordersDB.filter(order => order.userId === currentUser.id);
+            
+            if (userOrders.length === 0) {
+                return '<p style="text-align: center; opacity: 0.7;">No orders yet</p>';
+            }
+            
+            return userOrders.map(order => {
+                const product = sampleProducts.find(p => p.id === order.productId);
+                return `
+                    <div style="background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: 10px; margin: 1rem 0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h4 style="color: var(--accent-color);">Order #${order.id}</h4>
+                                <p>${product ? product.name : 'Unknown Product'} - ₹${order.price}</p>
+                                <p style="font-size: 0.9rem; opacity: 0.7;">${order.date} • Quantity: ${order.quantity || 1}</p>
+                                <p style="font-size: 0.9rem; opacity: 0.7;">Seller: ${product ? product.seller : 'Unknown'}</p>
+                            </div>
+                            <span style="background: ${order.status === 'Delivered' ? 'var(--success-color)' : 'var(--warning-color)'}; 
+                                  padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem;">
+                                ${order.status}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateNavigation() {
+            const userDisplay = document.getElementById('user-display');
+            const userName = document.getElementById('user-name');
+            const userBalance = document.getElementById('user-balance');
+            const loginBtn = document.getElementById('login-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            const buyerLink = document.getElementById('buyer-link');
+            const sellerLink = document.getElementById('seller-link');
+            const cartLink = document.getElementById('cart-link');
+
+            if (currentUser) {
+                userDisplay.style.display = 'flex';
+                userName.textContent = currentUser.name;
+                userBalance.textContent = currentUser.balance || '0';
+                loginBtn.style.display = 'none';
+                logoutBtn.style.display = 'block';
+                cartLink.style.display = 'block';
+                
+                if (currentUser.userType === 'buyer') {
+                    buyerLink.style.display = 'block';
+                    sellerLink.style.display = 'none';
+                } else {
+                    buyerLink.style.display = 'none';
+                    sellerLink.style.display = 'block';
+                    cartLink.style.display = 'none';
+                }
+            } else {
+                userDisplay.style.display = 'none';
+                loginBtn.style.display = 'block';
+                logoutBtn.style.display = 'none';
+                buyerLink.style.display = 'block';
+                sellerLink.style.display = 'block';
+                cartLink.style.display = 'block';
+            }
+            
+            updateCartCount();
+        }
+
+        function toggleMenu() {
+            document.querySelector('.nav-links').classList.toggle('show');
+        }
+
+        // =================== PRODUCT FORM FUNCTIONS ===================
+        function selectEmoji(emoji, element) {
+            document.querySelectorAll('.emoji-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            
+            document.getElementById('product-emoji').value = emoji;
+        }
+
+        function submitProduct() {
+            const name = document.getElementById('product-name')?.value.trim();
+            const price = document.getElementById('product-price')?.value;
+            const category = document.getElementById('product-category')?.value;
+            const emoji = document.getElementById('product-emoji')?.value;
+            const description = document.getElementById('product-description')?.value.trim();
+
+            if (!name || !price || !category || !emoji) {
+                showNotification('Please fill all required fields', 'error');
+                return;
+            }
+
+            if (price <= 0) {
+                showNotification('Price must be greater than 0', 'error');
+                return;
+            }
+
+            try {
+                addProduct({
+                    name,
+                    price,
+                    category,
+                    image: emoji,
+                    description
+                });
+
+                document.getElementById('product-name').value = '';
+                document.getElementById('product-price').value = '';
+                document.getElementById('product-category').value = '';
+                document.getElementById('product-description').value = '';
+                
+                showNotification('Product added successfully!', 'success');
+                
+            } catch (error) {
+            }
+        }
+
+        function editProduct(productId) {
+            const product = sampleProducts.find(p => p.id === productId);
+            if (!product) {
+                showNotification('Product not found', 'error');
+                return;
+            }
+
+            if (product.sellerId !== currentUser.id) {
+                showNotification('You can only edit your own products', 'error');
+                return;
+            }
+
+            const sellerContent = document.getElementById('seller-content');
+            if (!sellerContent) return;
+            
+            sellerContent.innerHTML = `
+                <div class="add-product-form">
+                    <h2 style="color: var(--accent-color); margin-bottom: 1.5rem;">
+                        <i class="fas fa-edit"></i> Edit Product
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Product Name *</label>
+                        <input type="text" id="edit-product-name" class="form-input" value="${product.name}" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Price (₹) *</label>
+                            <input type="number" id="edit-product-price" class="form-input" value="${product.price}" min="0.01" step="0.01" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Category *</label>
+                            <select id="edit-product-category" class="form-select" required>
+                                ${productCategories.map(cat => `
+                                    <option value="${cat}" ${cat === product.category ? 'selected' : ''}>${cat}</option>
+                                `).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Product Image (Emoji)</label>
+                        <div class="emoji-picker" id="edit-emoji-picker">
+                            ${productEmojis.map(emoji => `
+                                <div class="emoji-option ${emoji === product.image ? 'selected' : ''}" 
+                                     onclick="selectEditEmoji('${emoji}', this, ${productId})">${emoji}</div>
+                            `).join('')}
+                        </div>
+                        <input type="hidden" id="edit-product-emoji" value="${product.image}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea id="edit-product-description" class="textarea" rows="3">${product.description || ''}</textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select id="edit-product-status" class="form-select">
+                            <option value="available" ${product.status === 'available' ? 'selected' : ''}>Available</option>
+                            <option value="sold" ${product.status === 'sold' ? 'selected' : ''}>Sold</option>
+                        </select>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button class="btn btn-primary" onclick="updateProductSubmit(${productId})">
+                            <i class="fas fa-save"></i> Update Product
+                        </button>
+                        <button class="btn btn-secondary" onclick="showMyProducts()">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectEditEmoji(emoji, element, productId) {
+            document.querySelectorAll('#edit-emoji-picker .emoji-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            
+            document.getElementById('edit-product-emoji').value = emoji;
+        }
+
+        function updateProductSubmit(productId) {
+            const name = document.getElementById('edit-product-name')?.value.trim();
+            const price = document.getElementById('edit-product-price')?.value;
+            const category = document.getElementById('edit-product-category')?.value;
+            const emoji = document.getElementById('edit-product-emoji')?.value;
+            const description = document.getElementById('edit-product-description')?.value.trim();
+            const status = document.getElementById('edit-product-status')?.value;
+
+            if (!name || !price || !category || !emoji) {
+                showNotification('Please fill all required fields', 'error');
+                return;
+            }
+
+            if (price <= 0) {
+                showNotification('Price must be greater than 0', 'error');
+                return;
+            }
+
+            try {
+                updateProduct(productId, {
+                    name,
+                    price,
+                    category,
+                    image: emoji,
+                    description,
+                    status
+                });
+
+                showNotification('Product updated successfully!', 'success');
+                showMyProducts();
+                
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        }
+
+        function deleteProductPrompt(productId) {
+            if (confirm('Are you sure you want to delete this product? This action cannot be undone.')) {
+                try {
+                    deleteProduct(productId);
+                    showNotification('Product deleted successfully!', 'success');
+                    showMyProducts();
+                } catch (error) {
+                    showNotification(error.message, 'error');
+                }
+            }
+        }
+
+        // =================== EVENT HANDLERS ===================
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.textContent = message;
+                element.style.display = 'block';
+            }
+        }
+
+        function hideError(elementId) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.style.display = 'none';
+            }
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.style.display = 'none';
+            });
+        }
+
+        async function handleLoginSubmit() {
+            clearErrors();
+            
+            const roll = document.getElementById('login-roll')?.value.trim();
+            const password = document.getElementById('login-password')?.value;
+            const userType = document.getElementById('login-user-type')?.value;
+
+            let hasError = false;
+
+            if (!roll) {
+                showError('login-roll-error', 'Roll number is required');
+                hasError = true;
+            }
+
+            if (!password) {
+                showError('login-password-error', 'Password is required');
+                hasError = true;
+            }
+
+            if (!userType) {
+                showError('login-type-error', 'Please select user type');
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            try {
+                await login(roll, password, userType);
+            } catch (error) {
+            }
+        }
+
+        async function handleSignupSubmit() {
+            clearErrors();
+            
+            const name = document.getElementById('signup-name')?.value.trim();
+            const roll = document.getElementById('signup-roll')?.value.trim();
+            const password = document.getElementById('signup-password')?.value;
+            const confirm = document.getElementById('signup-confirm')?.value;
+            const userType = document.getElementById('signup-user-type')?.value;
+            const referral = document.getElementById('signup-referral')?.value.trim();
+            const room = document.getElementById('signup-room')?.value.trim();
+
+            let hasError = false;
+
+            if (!name) {
+                showError('signup-name-error', 'Name is required');
+                hasError = true;
+            }
+
+            if (!roll) {
+                showError('signup-roll-error', 'Roll number is required');
+                hasError = true;
+            }
+
+            if (!password) {
+                showError('signup-password-error', 'Password is required');
+                hasError = true;
+            } else if (password.length < 6) {
+                showError('signup-password-error', 'Password must be at least 6 characters');
+                hasError = true;
+            }
+
+            if (!confirm) {
+                showError('signup-confirm-error', 'Please confirm password');
+                hasError = true;
+            } else if (password !== confirm) {
+                showError('signup-confirm-error', 'Passwords do not match');
+                hasError = true;
+            }
+
+            if (!userType) {
+                showError('signup-type-error', 'Please select user type');
+                hasError = true;
+            }
+
+            if (!room) {
+                showError('signup-room-error', 'Room number is required');
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            try {
+                await register({ name, rollNumber: roll, password, confirm, userType, referral, room });
+            } catch (error) {
+            }
+        }
+
+        function updateProfile() {
+            if (!currentUser) return;
+
+            const name = document.getElementById('profile-name')?.value.trim();
+            const room = document.getElementById('profile-room')?.value.trim();
+            const address = document.getElementById('profile-address')?.value.trim();
+            const referral = document.getElementById('profile-referral')?.value.trim();
+
+            if (!name || !room) {
+                showNotification('Name and room number are required', 'error');
+                return;
+            }
+
+            currentUser.name = name;
+            currentUser.room = room;
+            currentUser.address = address;
+            currentUser.referral = referral;
+
+            const userIndex = usersDB.findIndex(u => u.id === currentUser.id);
+            if (userIndex > -1) {
+                usersDB[userIndex] = { ...usersDB[userIndex], ...currentUser };
+                localStorage.setItem('campMartUsers', JSON.stringify(usersDB));
+            }
+
+            updateNavigation();
+            showNotification('Profile updated successfully!', 'success');
+        }
+
+        // =================== INITIALIZATION ===================
+        function enterWebsite() {
+            const splash = document.getElementById('splash-screen');
+            const main = document.getElementById('main-website');
+            
+            splash.style.opacity = '0';
+            splash.style.transform = 'scale(0.5) rotate(180deg)';
+            
+            setTimeout(() => {
+                splash.style.display = 'none';
+                main.classList.add('show');
+                
+                initializeWebsite();
+            }, 500);
+        }
+
+        async function initializeWebsite() {
+            const isAuthenticated = await checkAuth();
+            if (isAuthenticated) {
+                updateNavigation();
+            }
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.nav-links') && !e.target.closest('.mobile-menu-btn')) {
+                    document.querySelector('.nav-links').classList.remove('show');
+                }
+            });
+
+            switchPage('home');
+            updateCartCount();
+        }
+
+        // Make functions globally available
+        window.switchPage = switchPage;
+        window.toggleMenu = toggleMenu;
+        window.login = login;
+        window.logout = logout;
+        window.handleLoginSubmit = handleLoginSubmit;
+        window.handleSignupSubmit = handleSignupSubmit;
+        window.updateProfile = updateProfile;
+        window.enterWebsite = enterWebsite;
+        window.addMoney = addMoney;
+        window.showPaymentOptions = showPaymentOptions;
+        window.selectPaymentMethod = selectPaymentMethod;
+        window.processPayment = processPayment;
+        window.showQuickAddMoney = showQuickAddMoney;
+        window.handleCustomAmount = handleCustomAmount;
+        window.showWithdrawModal = showWithdrawModal;
+        window.processWithdrawal = processWithdrawal;
+        window.showTransactionHistory = showTransactionHistory;
+        window.showQRCode = showQRCode;
+        window.copyUPIID = copyUPIID;
+        window.showAddProductForm = showAddProductForm;
+        window.showMyProducts = showMyProducts;
+        window.showSellerOrders = showSellerOrders;
+        window.selectEmoji = selectEmoji;
+        window.selectEditEmoji = selectEditEmoji;
+        window.submitProduct = submitProduct;
+        window.updateProductSubmit = updateProductSubmit;
+        window.editProduct = editProduct;
+        window.deleteProductPrompt = deleteProductPrompt;
+        window.addToCart = addToCart;
+        window.removeFromCart = removeFromCart;
+        window.updateCartQuantity = updateCartQuantity;
+        window.clearCart = clearCart;
+        window.buyNow = buyNow;
+        window.processCheckout = processCheckout;
+    </script>
+</body>
+</html>
